@@ -30,13 +30,13 @@ impl Value {
   /// If you see how this can be simplified, feel free to [open an issue](https://github.com/xamgore/docx-template/issues/new).
   ///
   /// ```rust
-  /// use docx_rust::document::{Break, BreakType, RunContent};
+  /// use docx_rust::document::{BreakType, RunContent};
   /// use docx_template::{DocxRustMarkupNode, Replacements, Value};
   ///
-  /// Replacements::from_slice([
-  ///   Value::from_docx_rust_markup_node(DocxRustMarkupNode::InRun(
+  /// Replacements::from_slice(vec![
+  ///   Value::from_docx_rust_markup_node(DocxRustMarkupNode::InRun(vec![
   ///     RunContent::Break(BreakType::Page.into())
-  ///   ))
+  ///   ]))
   /// ]);
   /// ```
   pub fn from_docx_rust_markup_node(node: DocxRustMarkupNode<'_>) -> Self {
@@ -72,10 +72,10 @@ impl Value {
   /// use docx_rs::{Break, BreakType, RunChild};
   /// use docx_template::{DocxRsMarkupNode, Replacements, Value};
   ///
-  /// Replacements::from_slice([
-  ///   Value::from_docx_rs_markup_node(DocxRsMarkupNode::InRun(
+  /// Replacements::from_slice(vec![
+  ///   Value::from_docx_rs_markup_node(DocxRsMarkupNode::InRun(vec![
   ///     RunChild::Break(Break::new(BreakType::Page))
-  ///   ))
+  ///   ]))
   /// ]);
   /// ```
   pub fn from_docx_rs_markup_node(node: DocxRsMarkupNode) -> Self {

@@ -1,4 +1,3 @@
-use crate::fmt_to_io_adapter::IntoIoAdapter;
 use std::fmt::{self, Display, Formatter};
 
 #[cfg(feature = "docx-rust")]
@@ -21,7 +20,7 @@ pub mod docx_rust {
 
   impl<'a> Display for DocxRustMarkupNode<'a> {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-      let mut w = XmlWriter::new(IntoIoAdapter::from(f));
+      let mut w = XmlWriter::new(Vec::new());
 
       let result = match self {
         DocxRustMarkupNode::InBody(children) => {
@@ -35,7 +34,8 @@ pub mod docx_rust {
         }
       };
 
-      result.map_err(|_| fmt::Error)
+      result.map_err(|_| fmt::Error)?;
+      f.write_str(std::str::from_utf8(&w.into_inner()).map_err(|_| fmt::Error)?)
     }
   }
 }
@@ -44,7 +44,7 @@ pub mod docx_rust {
 pub mod docx_rs {
   use super::*;
   use ::docx_rs::{BuildXML, DocumentChild, ParagraphChild, RunChild};
-  use ::xml::EmitterConfig;
+  use ::docx_rs::xml::writer::EmitterConfig;
 
   #[allow(clippy::large_enum_variant)]
   #[allow(clippy::enum_variant_names)]
@@ -65,10 +65,9 @@ pub mod docx_rs {
         perform_escaping: false,
         perform_indent: false,
         line_separator: "".into(),
-        ..Default::default()
       };
 
-      let w = config.create_writer(IntoIoAdapter::from(f));
+      let w = config.create_writer(Vec::new());
 
       let result = match self {
         DocxRsMarkupNode::InBody(children) => {
@@ -82,8 +81,8 @@ pub mod docx_rs {
         }
       };
 
-      result.map_err(|_| fmt::Error)?;
-      Ok(())
+      let xml = result.and_then(|w| w.into_inner()).map_err(|_| fmt::Error)?;
+      f.write_str(std::str::from_utf8(&xml).map_err(|_| fmt::Error)?)
     }
   }
 

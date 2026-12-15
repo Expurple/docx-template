@@ -44,6 +44,7 @@ fn prefix(e: &Event) -> &'static [u8] {
     Event::Start(_) => b"<",
     Event::End(_) => b"</",
     Event::Empty(_) => b"<",
+    Event::GeneralRef(_) => b"&",
     Event::Text(_) => b"",
     Event::CData(_) => b"<![CDATA[",
     Event::Comment(_) => b"<!--",
@@ -59,6 +60,7 @@ fn suffix(e: &Event) -> &'static [u8] {
     Event::Start(_) => b">",
     Event::End(_) => b">",
     Event::Empty(_) => b"/>",
+    Event::GeneralRef(_) => b";",
     Event::Text(_) => b"",
     Event::CData(_) => b"]]>",
     Event::Comment(_) => b"-->",
@@ -92,7 +94,7 @@ impl<'i> io::Read for EraseCommentedRangeTransformerBrw<'i> {
       let head_size = self.event.len().min(buf.len());
       let head = (cur.start - prefix.len())..(cur.start - prefix.len() + head_size);
       let tail = (cur.start + head_size)..cur.end;
-      buf[..head_size].copy_from_slice(&self.event[head]);
+      buf[..head_size].copy_from_slice(&self.event.as_bytes()[head]);
       self.cur = tail;
       head_size
     } else {

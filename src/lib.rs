@@ -9,7 +9,6 @@ mod iter_tools;
 #[cfg(any(feature = "docx-rs", feature = "docx-rust"))]
 mod markup_node;
 pub(crate) mod transformers;
-mod zip_file_ext;
 
 #[doc(inline)]
 pub use docx_file::DocxFile;

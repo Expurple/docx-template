@@ -8,7 +8,6 @@ use zip::result::ZipError;
 use crate::docx_file::DocxFile;
 use crate::docx_part::DocxPartType;
 use crate::transformers::find_and_replace::{FindAndReplace, Placeholders, Replacements};
-use crate::zip_file_ext::ZipFileExt;
 
 #[derive(Debug, Clone)]
 /// Builder accumulating all the transformations over `.docx` file.
@@ -179,16 +178,17 @@ impl<R: Read + Seek> DocxTemplate<'_, R> {
     for idx in 0..self.file.archive.len() {
       let mut f: ZipFile<R> = self.file.archive.by_index(idx)?;
 
-      if let Some(&buffer) = self.inner_files_to_replace.get(f.name()) {
+      let name = f.name()?;
+      if let Some(&buffer) = self.inner_files_to_replace.get(name.as_ref()) {
         // declare a file
-        result.start_file(f.name(), f.to_options())?;
+        result.start_file(name, f.options())?;
         // pipe passed bytes
         Write::write_all(&mut result, buffer).map_err(ZipError::Io)?;
 
         continue;
       }
 
-      let part_of_layout: DocxPartType = f.name().into();
+      let part_of_layout: DocxPartType = name.as_ref().into();
 
       match part_of_layout {
         DocxPartType::Comments | DocxPartType::Unknown => {
@@ -198,7 +198,7 @@ impl<R: Read + Seek> DocxTemplate<'_, R> {
         DocxPartType::Main | DocxPartType::Header | DocxPartType::Footer => {
           if let Some(ref find_and_replace) = find_and_replace {
             // declare a file
-            result.start_file(f.name(), f.to_options())?;
+            result.start_file(name, f.options())?;
 
             // read the file into a buffer, transform it, write to the resulting archive
             let mut buf = String::new();

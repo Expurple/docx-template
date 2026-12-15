@@ -65,21 +65,21 @@ impl<'subs> FindAndReplace<'subs> {
     loop {
       match reader.read_event()? {
         Event::Start(tag) => match tag.name().as_ref() {
-          b"w:p" => in_paragraph = true,
-          b"w:r" => in_run = true,
-          b"w:t" if in_paragraph && in_run => {
+          "w:p" => in_paragraph = true,
+          "w:r" => in_run = true,
+          "w:t" if in_paragraph && in_run => {
             let span = reader.read_to_end(tag.name())?;
             text_spans.push(span.start as usize..span.end as usize);
           }
           _ => {}
         },
         Event::End(tag) => match tag.name().as_ref() {
-          b"w:p" => {
+          "w:p" => {
             reported = self.transform_paragraph(&input, &mut output, &text_spans, reported)?;
             text_spans.clear();
             in_paragraph = false;
           }
-          b"w:r" => in_run = false,
+          "w:r" => in_run = false,
           _ => {}
         },
         Event::Eof => break,
