@@ -107,7 +107,7 @@ impl Placeholders {
   ) -> Self {
     let placeholders = placeholders.into_iter().map(|pattern| {
       let mut new = Vec::with_capacity(
-        open_bracket.as_bytes().len() + close_bracket.as_bytes().len() + pattern.as_ref().len(),
+        open_bracket.len() + close_bracket.len() + pattern.as_ref().len(),
       );
       new.extend_from_slice(open_bracket.as_bytes());
       new.extend_from_slice(pattern.as_ref());

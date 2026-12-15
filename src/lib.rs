@@ -1,4 +1,3 @@
-#![warn(missing_docs)]
 #![deny(rustdoc::broken_intra_doc_links)]
 #![deny(rustdoc::private_intra_doc_links)]
 #![deny(unused_imports)]
@@ -6,7 +5,6 @@
 mod docx_file;
 mod docx_part;
 mod docx_template;
-mod fmt_to_io_adapter;
 mod iter_tools;
 #[cfg(any(feature = "docx-rs", feature = "docx-rust"))]
 mod markup_node;

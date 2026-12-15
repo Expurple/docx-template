@@ -7,14 +7,14 @@ pub trait ZipFileExt
 where
   Self: Sized,
 {
-  fn to_options(&self) -> FileOptions<()>;
+  fn to_options(&self) -> FileOptions<'_, ()>;
 }
 
 impl<'a, R: Read> ZipFileExt for ZipFile<'a, R> {
   /// `zip` package does not provide a way to copy a file header from another archive,
   /// that's why we do it manually. Implementation is based on
   /// [ZipWriter::raw_copy_file_rename](zip::ZipWriter::raw_copy_file_rename) method.
-  fn to_options(&self) -> FileOptions<()> {
+  fn to_options(&self) -> FileOptions<'_, ()> {
     const ZIP64_BYTES_THR: u64 = u32::MAX as u64;
     const S_IFREG: u32 = 0o0100000;
 

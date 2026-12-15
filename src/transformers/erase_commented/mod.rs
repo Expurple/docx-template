@@ -136,7 +136,7 @@ impl<R: Clone> EraseCommentedRangeTransformer<R> {
   // }
 }
 
-impl<'i> io::Read for EraseCommentedRangeTransformer<&'i [u8]> {
+impl io::Read for EraseCommentedRangeTransformer<&[u8]> {
   fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
     let mut cur = self.cur.clone();
 
